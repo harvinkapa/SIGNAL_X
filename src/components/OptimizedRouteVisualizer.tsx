@@ -1,21 +1,27 @@
 
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { intelligentSosRouteOptimization, type IntelligentSosRouteOptimizationOutput } from '@/ai/flows/intelligent-sos-route-optimization';
 import { MOCK_DEVICES } from '@/lib/mesh-simulator';
-import { Share2, MapPin, ChevronRight, Zap } from 'lucide-react';
+import { Share2, MapPin, ChevronRight, Zap, AlertCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export function OptimizedRouteVisualizer({ active }: { active: boolean }) {
   const [route, setRoute] = useState<IntelligentSosRouteOptimizationOutput | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const fetchedOnce = useRef(false);
 
   useEffect(() => {
     async function getRoute() {
+      // Only fetch once per activation to preserve quota
+      if (fetchedOnce.current) return;
+
       setLoading(true);
+      setError(null);
       try {
         const result = await intelligentSosRouteOptimization({
           senderDeviceId: 'PHONE_SENDER',
@@ -23,8 +29,14 @@ export function OptimizedRouteVisualizer({ active }: { active: boolean }) {
           devices: MOCK_DEVICES
         });
         setRoute(result);
-      } catch (e) {
+        fetchedOnce.current = true;
+      } catch (e: any) {
         console.error(e);
+        if (e.message?.includes('429') || e.message?.includes('quota')) {
+          setError('Routing AI busy (Quota exceeded).');
+        } else {
+          setError('Failed to optimize route.');
+        }
       } finally {
         setLoading(false);
       }
@@ -32,6 +44,8 @@ export function OptimizedRouteVisualizer({ active }: { active: boolean }) {
 
     if (active) {
       getRoute();
+    } else {
+      fetchedOnce.current = false;
     }
   }, [active]);
 
@@ -55,6 +69,11 @@ export function OptimizedRouteVisualizer({ active }: { active: boolean }) {
           <div className="space-y-4">
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-20 w-full" />
+          </div>
+        ) : error ? (
+          <div className="flex items-center gap-2 text-amber-600 font-bold bg-amber-50 p-3 rounded border border-amber-200">
+            <AlertCircle className="w-5 h-5" />
+            <span className="text-xs">{error}</span>
           </div>
         ) : route ? (
           <div className="space-y-4">

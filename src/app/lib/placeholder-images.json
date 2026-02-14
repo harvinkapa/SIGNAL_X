@@ -1,0 +1,17 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "emergency-map",
+      "description": "Satellite view of a mountainous region for emergency mapping context",
+      "imageUrl": "https://picsum.photos/seed/emergency/1200/800",
+      "imageHint": "mountain terrain"
+    },
+    {
+      "id": "rescue-team",
+      "description": "Abstract rescue team silhouette for support context",
+      "imageUrl": "https://picsum.photos/seed/rescue/800/600",
+      "imageHint": "rescue operation"
+    }
+  ]
+}

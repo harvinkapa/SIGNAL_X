@@ -2,38 +2,30 @@
 
 Signal X is an emergency communications platform built with Next.js and Genkit, designed to route SOS messages through Bluetooth & Wi-Fi Direct Mesh Networking when the internet is unavailable.
 
-## Features
+## 🚀 Pushing to GitHub (The Easy Way)
 
-- **Mesh Discovery**: Simulates peer-to-peer node discovery.
-- **AI-Powered Network Intelligence**: Provides real-time status summaries using Genkit.
-- **Intelligent Route Optimization**: Uses LLMs to find the most robust multi-hop path to an internet gateway.
-- **Disaster Mode**: Automated high-alert protocols for emergency scenarios.
+We've provided a script to automate the setup and push process.
 
-## 🚀 Pushing to GitHub
-
-To push this project to your own GitHub repository, follow these steps:
-
-1. **Create a new repository** on [GitHub](https://github.com/new). Do not initialize with README or License.
-2. **Open your terminal** and run:
+1. **Create a new repository** on [GitHub](https://github.com/new) (keep it empty).
+2. **Copy the URL** of your new repository.
+3. **Run the automation command**:
    ```bash
-   # Initialize git (if not already done)
-   git init
-
-   # Add all project files
-   git add .
-
-   # Commit the files
-   git commit -m "Initial commit: Signal X SOS Mesh Network"
-
-   # Rename branch to main
-   git branch -M main
-
-   # Link to your repository (replace URL with yours)
-   git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
-
-   # Push to GitHub
-   git push -u origin main
+   npm run git-push
    ```
+4. **Paste your URL** when prompted.
+
+## 🛠 Manual Push Instructions
+
+If you prefer the manual way:
+
+```bash
+git init
+git add .
+git commit -m "Initial commit: Signal X"
+git branch -M main
+git remote add origin <YOUR_GITHUB_URL>
+git push -u origin main
+```
 
 ## Tech Stack
 

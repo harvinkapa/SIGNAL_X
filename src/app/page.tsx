@@ -40,7 +40,7 @@ export default function SignalXApp() {
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (isSOSActive) {
-      // Increased interval to 10 seconds to be more quota-friendly for AI requests
+      // Increased interval to 20 seconds to be extremely quota-friendly
       interval = setInterval(() => {
         setAttempts(prev => prev + 1);
         
@@ -54,7 +54,7 @@ export default function SignalXApp() {
           if (current === 'Message sent' && attempts > 3) return 'Cloud relay active';
           return current;
         });
-      }, 10000);
+      }, 20000);
     }
     return () => clearInterval(interval);
   }, [isSOSActive, attempts]);

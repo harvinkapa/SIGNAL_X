@@ -3,30 +3,34 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { summarizeNetworkStatus, type NetworkStatusOutput } from '@/ai/flows/ai-powered-network-status-summarization';
+import { summarizeNetworkStatus } from '@/ai/flows/ai-powered-network-status-summarization';
 import { MOCK_DEVICES, OBSTACLES } from '@/lib/mesh-simulator';
-import { Activity, ShieldAlert, Cpu, AlertCircle } from 'lucide-react';
+import { Activity, Cpu, AlertCircle } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export function NetworkStatusPanel({ status, attempts, relays }: { status: string, attempts: number, relays: number }) {
   const [summary, setSummary] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cooldownUntil, setCooldownUntil] = useState(0);
+  
   const lastStatusRef = useRef<string>('');
-  const lastFetchAttemptRef = useRef<number>(0);
+  const isFetchingRef = useRef(false);
 
   useEffect(() => {
     async function fetchSummary() {
-      // Logic to prevent redundant/excessive calls to AI
-      // 1. Status changed
-      // 2. Or every 3 attempts (approx 30 seconds given 10s interval)
+      // Prevent redundant calls
+      if (isFetchingRef.current) return;
+      if (Date.now() < cooldownUntil) return;
+
       const isStatusChanged = lastStatusRef.current !== status;
-      const isPeriodicUpdate = attempts > 0 && attempts % 3 === 0;
-      
-      if (!isStatusChanged && !isPeriodicUpdate && summary) return;
+      // If nothing changed and we already have a summary, don't re-fetch
+      if (!isStatusChanged && summary) return;
 
       setLoading(true);
       setError(null);
+      isFetchingRef.current = true;
+      
       try {
         const result = await summarizeNetworkStatus({
           currentStatus: status,
@@ -42,23 +46,24 @@ export function NetworkStatusPanel({ status, attempts, relays }: { status: strin
         });
         setSummary(result.summary);
         lastStatusRef.current = status;
-        lastFetchAttemptRef.current = attempts;
       } catch (e: any) {
         console.error(e);
         if (e.message?.includes('429') || e.message?.includes('quota')) {
-          setError('Network analysis delayed (Quota exceeded). Retrying shortly...');
+          setError('AI analysis on cooldown (Quota exceeded). Retrying in 60s...');
+          setCooldownUntil(Date.now() + 60000); // 60s cooldown
         } else {
           setError('Failed to analyze network status.');
         }
       } finally {
         setLoading(false);
+        isFetchingRef.current = false;
       }
     }
 
     if (status !== 'Standby') {
       fetchSummary();
     }
-  }, [status, attempts, relays]);
+  }, [status, attempts, relays, cooldownUntil, summary]);
 
   if (status === 'Standby') return null;
 
